@@ -3,6 +3,7 @@ import { Client, Collection, Events, GatewayIntentBits, MessageFlags } from 'dis
 import config from './config.json' with { type: 'json' };
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'url';
 // Create a new client instance
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 // When the client is ready, run this code (only once).
@@ -13,7 +14,8 @@ client.once(Events.ClientReady, (readyClient) => {
 });
 
 client.commands = new Collection();
-const __dirname = path.dirname(new URL(import.meta.url).pathname);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const foldersPath = path.join(__dirname, 'commands');
 const commandFolders = fs.readdirSync(foldersPath);
 for (const folder of commandFolders) {
@@ -23,7 +25,7 @@ for (const folder of commandFolders) {
 
   for (const file of commandFiles) {
     const filePath = path.join(foldersPath, folder, file);
-    const command = await import(filePath);
+    const command = await import(pathToFileURL(filePath).href);
     // Set a new item in the Collection with the key as the command name and the value as the exported module
     if ('data' in command && 'execute' in command) {
       client.commands.set(command.data.name, command);
